@@ -61,6 +61,15 @@ function makeCode(eventName) {
   return prefix + "-" + rand;
 }
 
+app.get("/api/health", async (req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ ok: true, db: "connected" });
+  } catch (err) {
+    res.status(503).json({ ok: false, db: "unreachable", error: err?.message || String(err) });
+  }
+});
+
 // Auth
 app.post("/api/auth/login", (req, res) => {
   const email = String(req.body.email || "").trim().toLowerCase();
@@ -86,98 +95,119 @@ app.get("/api/auth/me", (req, res) => {
   res.json({ loggedIn: Boolean(session), email: session ? session.email : null });
 });
 
+let seedPromise = null;
 async function ensureSeed() {
-  const count = await prisma.event.count();
-  if (count === 0) {
-    await prisma.event.create({
-      data: {
-        eventId: "evtDamru",
-        name: "Damru",
-        collegeName: "Rishihood University",
-        festDetails: "Annual Cultural & Stage Night",
-        date: "2026-12-28",
-        venue: "Main Amphitheatre",
-        vipPrice: 999,
-        normalPrice: 399,
-        budgetTotal: 150000,
-        opsNote: "Soundcheck at 4:00 PM. Gate B for VIP passes.",
-        budgetAllocations: {
-          create: [
-            { allocationId: "alloc1", category: "Production", label: "Stage & Sound Rig", amount: 90000 },
-            { allocationId: "alloc2", category: "Artist", label: "Headliner & Hospitality", amount: 60000 }
-          ]
-        },
-        sponsors: {
-          create: [
-            {
-              sponsorId: "sp1",
-              name: "Prera Audio",
-              companyDetails: "Live sound & PA partner",
-              whatSponsorGives: "Line array + cash grant",
-              deliverablesFromUs: "LED stage branding & MC shoutouts",
-              deliverablesFromThem: "2x front-fill stacks",
-              isMonetary: true,
-              isInKind: true,
-              inKindDetails: "Audio monitors & cables",
-              inKindValue: 30000,
-              amount: 50000,
-              loopStatus: "IN_LOOP",
-              approvalStatus: "APPROVED",
-              arrivalStatus: "ARRIVED",
-              mouStatus: "SIGNED",
-              status: "ARRIVED"
-            }
-          ]
-        },
-        expenses: {
-          create: [
-            { expenseId: "ex1", category: "Production", title: "Line Array & Stage Rig", amount: 65000 },
-            { expenseId: "ex2", category: "Artist", title: "Artist Advance", amount: 22000 }
-          ]
+  if (seedPromise) return seedPromise;
+  seedPromise = (async () => {
+    const count = await prisma.event.count();
+    if (count === 0) {
+      await prisma.event.create({
+        data: {
+          eventId: "evtDamru",
+          name: "Damru",
+          collegeName: "Rishihood University",
+          festDetails: "Annual Cultural & Stage Night",
+          date: "2026-12-28",
+          venue: "Main Amphitheatre",
+          vipPrice: 999,
+          normalPrice: 399,
+          budgetTotal: 150000,
+          opsNote: "Soundcheck at 4:00 PM. Gate B for VIP passes.",
+          budgetAllocations: {
+            create: [
+              { allocationId: "alloc1", category: "Production", label: "Stage & Sound Rig", amount: 90000 },
+              { allocationId: "alloc2", category: "Artist", label: "Headliner & Hospitality", amount: 60000 }
+            ]
+          },
+          sponsors: {
+            create: [
+              {
+                sponsorId: "sp1",
+                name: "Prera Audio",
+                companyDetails: "Live sound & PA partner",
+                whatSponsorGives: "Line array + cash grant",
+                deliverablesFromUs: "LED stage branding & MC shoutouts",
+                deliverablesFromThem: "2x front-fill stacks",
+                isMonetary: true,
+                isInKind: true,
+                inKindDetails: "Audio monitors & cables",
+                inKindValue: 30000,
+                amount: 50000,
+                loopStatus: "IN_LOOP",
+                approvalStatus: "APPROVED",
+                arrivalStatus: "ARRIVED",
+                mouStatus: "SIGNED",
+                status: "ARRIVED"
+              }
+            ]
+          },
+          expenses: {
+            create: [
+              { expenseId: "ex1", category: "Production", title: "Line Array & Stage Rig", amount: 65000 },
+              { expenseId: "ex2", category: "Artist", title: "Artist Advance", amount: 22000 }
+            ]
+          }
         }
-      }
-    });
-  }
+      });
+    }
+  })().catch((err) => {
+    seedPromise = null;
+    console.error("Seed error:", err?.message || err);
+  });
+  return seedPromise;
 }
 
 // Public
 app.get("/api/events", async (req, res) => {
-  const events = await prisma.event.findMany({
-    include: { sponsors: true, expenses: true, tickets: true, budgetAllocations: true },
-    orderBy: { id: "desc" }
-  });
-  res.json(events);
+  try {
+    await ensureSeed();
+    const events = await prisma.event.findMany({
+      include: { sponsors: true, expenses: true, tickets: true, budgetAllocations: true },
+      orderBy: { id: "desc" }
+    });
+    res.json(events);
+  } catch (err) {
+    res.status(503).json({ ok: false, message: "Database unavailable.", error: err?.message || String(err) });
+  }
 });
 
 app.get("/api/tickets", async (req, res) => {
-  const where = req.query.eventId ? { eventId: String(req.query.eventId) } : {};
-  const tickets = await prisma.ticket.findMany({ where, orderBy: { id: "desc" } });
-  res.json(tickets);
+  try {
+    const where = req.query.eventId ? { eventId: String(req.query.eventId) } : {};
+    const tickets = await prisma.ticket.findMany({ where, orderBy: { id: "desc" } });
+    res.json(tickets);
+  } catch (err) {
+    res.status(503).json({ ok: false, message: "Database unavailable.", error: err?.message || String(err) });
+  }
 });
 
 app.post("/api/tickets", async (req, res) => {
-  const p = req.body;
-  const evt = await prisma.event.findUnique({ where: { eventId: p.eventId } });
-  if (!evt) return res.status(404).json({ ok: false, message: "Event not found." });
+  try {
+    const p = req.body;
+    const evt = await prisma.event.findUnique({ where: { eventId: p.eventId } });
+    if (!evt) return res.status(404).json({ ok: false, message: "Event not found." });
 
-  const areaType = p.areaType === "VIP" ? "VIP" : "NON_VIP";
-  const priceShown = areaType === "VIP" ? evt.vipPrice : evt.normalPrice;
+    const areaType = p.areaType === "VIP" ? "VIP" : "NON_VIP";
+    const priceShown = areaType === "VIP" ? evt.vipPrice : evt.normalPrice;
 
-  const ticket = await prisma.ticket.create({
-    data: {
-      ticketId: "tkt_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-      uniqueCode: makeCode(evt.name),
-      eventId: evt.eventId,
-      eventName: evt.name,
-      collegeName: String(p.collegeName || evt.collegeName).trim(),
-      festDetails: String(p.festDetails || evt.festDetails).trim(),
-      buyerName: String(p.buyerName || "").trim(),
-      buyerEmail: String(p.buyerEmail || "").trim(),
-      areaType,
-      priceShown
-    }
-  });
-  res.json({ ok: true, ticket, event: evt });
+    const ticket = await prisma.ticket.create({
+      data: {
+        ticketId: "tkt_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        uniqueCode: makeCode(evt.name),
+        eventId: evt.eventId,
+        eventName: evt.name,
+        collegeName: String(p.collegeName || evt.collegeName).trim(),
+        festDetails: String(p.festDetails || evt.festDetails).trim(),
+        buyerName: String(p.buyerName || "").trim(),
+        buyerEmail: String(p.buyerEmail || "").trim(),
+        areaType,
+        priceShown
+      }
+    });
+    res.json({ ok: true, ticket, event: evt });
+  } catch (err) {
+    res.status(503).json({ ok: false, message: "Database unavailable.", error: err?.message || String(err) });
+  }
 });
 
 // Admin Events
@@ -360,8 +390,12 @@ app.post("/api/tickets/:ticketId/status", requireAdmin, async (req, res) => {
   res.json(updated);
 });
 
-ensureSeed().then(() => {
+ensureSeed();
+
+if (!process.env.VERCEL) {
   app.listen(PORT, "0.0.0.0", () => {
     console.log("PDC9 FestForge running at http://localhost:" + PORT);
   });
-});
+}
+
+module.exports = app;
