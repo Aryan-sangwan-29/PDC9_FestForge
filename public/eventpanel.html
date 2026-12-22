@@ -529,8 +529,17 @@
         rejectBtn.disabled = !isPending;
 
         var badgeClass = t.status === "APPROVED" ? "badgeApproved" : (t.status === "REJECTED" ? "badgeRejected" : "badgePending");
+        var statusLabel = t.status === "APPROVED"
+          ? "APPROVED EARLIER"
+          : (t.status === "REJECTED" ? "REJECTED EARLIER" : "PENDING");
+        var dupWarning = !isPending
+          ? '<div style="padding:10px 12px; border-radius:8px; margin-bottom:10px; font-weight:600; background:rgba(248,113,113,0.14); border:1px solid #f87171; color:#fca5a5;">' +
+              app.escapeHtml(res.scanNotice || ("Already scanned earlier (" + statusLabel + ").")) +
+            '</div>'
+          : "";
         box.innerHTML =
-          '<div class="badge ' + badgeClass + '" style="margin-bottom:10px;">' + t.status + ' · Scans: ' + t.scanCount + '</div>' +
+          dupWarning +
+          '<div class="badge ' + badgeClass + '" style="margin-bottom:10px;">' + statusLabel + ' · Scans: ' + t.scanCount + '</div>' +
           '<div class="ticketRow"><span class="ticketLabel">Pass ID</span><span class="ticketVal">' + app.escapeHtml(t.uniqueCode) + '</span></div>' +
           '<div class="ticketRow"><span class="ticketLabel">Attendee</span><span class="ticketVal">' + app.escapeHtml(t.buyerName) + '</span></div>' +
           '<div class="ticketRow"><span class="ticketLabel">Zone</span><span class="ticketVal">' + app.escapeHtml(t.areaType) + '</span></div>';

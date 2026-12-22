@@ -364,7 +364,7 @@ app.post("/api/scan", requireAdmin, async (req, res) => {
   if (!code) return res.json({ ok: false, reason: "EMPTY", message: "Enter or scan a ticket code." });
 
   const ticket = await prisma.ticket.findUnique({ where: { uniqueCode: code } });
-  if (!ticket) return res.json({ ok: false, reason: "NOT_FOUND", message: "Ticket code not found in database." });
+  if (!ticket) return res.json({ ok: false, reason: "NOT_FOUND", message: "Ticket code not found in database." , alreadyProcessed: ticket.status !== "PENDING", scanNotice: ticket.status === "APPROVED" ? "APPROVED EARLIER — Already scanned and approved." : (ticket.status === "REJECTED" ? "REJECTED EARLIER — Already scanned and rejected." : null)});
   if (ticket.eventId !== eventId) {
     return res.json({ ok: false, reason: "WRONG_EVENT", message: "Wrong event: this pass belongs to " + ticket.eventName + "." });
   }
