@@ -15,7 +15,8 @@ const COOKIE_NAME = "ff_admin_session";
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname)));
+app.use((req, res, next) => { if (/^\/(server\.js|package(-lock)?\.json|vercel\.json|prisma|\.env|\.git)(\/|$)/i.test(req.path)) return res.status(404).end(); next(); });
+app.use(express.static(path.join(__dirname, "public")));
 
 function signSession(email) {
   const payload = Buffer.from(JSON.stringify({ email, exp: Date.now() + 86400000 * 7 })).toString("base64url");
