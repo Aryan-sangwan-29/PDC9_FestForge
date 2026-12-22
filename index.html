@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDC9 FestForge — Stage & Pass Command</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topNav">
+    <a class="logoArea" href="index.html">
+      <span class="logoMark">FF</span>
+      <span class="logoText">PDC9 FestForge</span>
+    </a>
+    <nav class="navLinks">
+      <a class="navBtn navBtnActive" href="index.html">Home</a>
+      <a class="navBtn" href="tickets.html">Book Ticket</a>
+      <a class="primaryBtn" href="adminlogin.html">Admin Panel</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="heroSection">
+      <div class="spotlightGlow"></div>
+      <div class="heroTag">College Fests · Live Concerts · Pass Validation</div>
+      <h1 class="heroTitle">Every Stage Pass. One Sharp Command Deck.</h1>
+      <p class="heroSubtitle">
+        Public attendees browse active campus events, choose VIP or Non-VIP passes without mandatory
+        payment gateways, and download unique QR tickets. Organizers manage events, sponsors,
+        budgets, and gate verification from one dark-studio workspace.
+      </p>
+      <div class="heroActions">
+        <a class="primaryBtn" href="tickets.html">Book Ticket / Concert</a>
+        <a class="secondaryBtn" href="adminlogin.html">Open Admin Panel</a>
+      </div>
+    </section>
+
+    <section class="showcaseSection">
+      <div class="sectionHeader">
+        <h2 class="sectionTitle">Active <span>Events</span></h2>
+        <a class="navBtn" href="tickets.html">View all &amp; book →</a>
+      </div>
+      <div id="homeEventGrid" class="eventGrid"></div>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>
+    (async function () {
+      var app = window.FestForgeApp;
+      var grid = document.getElementById("homeEventGrid");
+      await app.syncFromServer();
+      var events = app.getEvents();
+
+      if (!events.length) {
+        grid.innerHTML = '<div class="emptyState">No events published yet. Open Admin Panel to create one.</div>';
+        return;
+      }
+
+      grid.innerHTML = events.map(function (evt) {
+        return (
+          '<article class="eventCard">' +
+            '<div class="cardHeader">' +
+              '<div class="collegeTag">' + app.escapeHtml(evt.collegeName) + '</div>' +
+              '<h3 class="eventTitle">' + app.escapeHtml(evt.name) + '</h3>' +
+              '<div class="festTag">' + app.escapeHtml(evt.festDetails) + '</div>' +
+              '<div class="eventMeta">' +
+                '<span>' + app.escapeHtml(evt.date || "TBA") + '</span>' +
+                '<span>' + app.escapeHtml(evt.venue || "Main Stage") + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="cardFooter">' +
+              '<div class="priceDisplay">VIP <strong>' + app.formatMoney(evt.vipPrice) + '</strong> · Pass <strong>' + app.formatMoney(evt.normalPrice) + '</strong></div>' +
+              '<a class="primaryBtn" href="tickets.html?eventId=' + encodeURIComponent(evt.eventId) + '">Book</a>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join("");
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Ticket — PDC9 FestForge</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topNav">
+    <a class="logoArea" href="index.html">
+      <span class="logoMark">FF</span>
+      <span class="logoText">PDC9 FestForge</span>
+    </a>
+    <nav class="navLinks">
+      <a class="navBtn" href="index.html">Home</a>
+      <a class="navBtn navBtnActive" href="tickets.html">Book Ticket</a>
+      <a class="secondaryBtn" href="adminlogin.html">Admin Panel</a>
+    </nav>
+  </header>
+
+  <main class="showcaseSection">
+    <div class="sectionHeader">
+      <h1 class="sectionTitle">Book a <span>Ticket</span></h1>
+      <span id="selectedEventBadge" class="festTag">Select an event below</span>
+    </div>
+
+    <div id="bookingEventGrid" class="eventGrid"></div>
+
+    <section id="bookingFormWrap" class="formContainer" style="display:none;">
+      <h2 id="bookingTitle" class="formTitle">Book a Ticket</h2>
+      <p id="bookingSubtitle" class="formSubtitle">Payment gateway is optional and disabled for this build.</p>
+
+      <form id="ticketForm">
+        <input type="hidden" id="bookingEventId" />
+
+        <div class="inputRow">
+          <div class="inputGroup">
+            <label class="inputLabel" for="buyerName">Full Name</label>
+            <input class="textInput" id="buyerName" type="text" required placeholder="Your name" />
+          </div>
+          <div class="inputGroup">
+            <label class="inputLabel" for="buyerEmail">Email or Phone</label>
+            <input class="textInput" id="buyerEmail" type="text" required placeholder="name@college.edu" />
+          </div>
+        </div>
+
+        <div class="inputRow">
+          <div class="inputGroup">
+            <label class="inputLabel" for="collegeNameInput">College Name</label>
+            <input class="textInput" id="collegeNameInput" type="text" required />
+          </div>
+          <div class="inputGroup">
+            <label class="inputLabel" for="festDetailsInput">Fest Details</label>
+            <input class="textInput" id="festDetailsInput" type="text" required />
+          </div>
+        </div>
+
+        <div class="inputLabel">Select Zone</div>
+        <div class="tierGrid">
+          <label id="vipCard" class="tierCard tierCardActive">
+            <input type="radio" name="areaType" value="VIP" checked />
+            <span class="tierTitle">VIP Area</span>
+            <div id="vipPriceText" class="tierPrice">₹0</div>
+          </label>
+          <label id="nonVipCard" class="tierCard">
+            <input type="radio" name="areaType" value="NON_VIP" />
+            <span class="tierTitle">Non-VIP Area</span>
+            <div id="nonVipPriceText" class="tierPrice">₹0</div>
+          </label>
+        </div>
+
+        <button class="primaryBtn" type="submit" style="width:100%;">Confirm Ticket &amp; Generate QR</button>
+      </form>
+    </section>
+
+    <section id="ticketReceiptWrap" class="ticketWrapper" style="display:none;">
+      <div class="ticketHeader">
+        <div class="collegeTag" id="recCollege">COLLEGE</div>
+        <h3 class="eventTitle" id="recEvent">EVENT</h3>
+        <div class="festTag" id="recFest">FEST</div>
+      </div>
+      <div class="qrContainer">
+        <div id="recQrBox"></div>
+      </div>
+      <div class="ticketInfoBlock">
+        <div class="ticketRow"><span class="ticketLabel">Attendee</span><span class="ticketVal" id="recName"></span></div>
+        <div class="ticketRow"><span class="ticketLabel">Zone</span><span class="ticketVal" id="recZone"></span></div>
+        <div class="ticketRow"><span class="ticketLabel">Ticket Price</span><span class="ticketVal" id="recPrice"></span></div>
+        <div class="ticketRow"><span class="ticketLabel">Pass ID</span><span class="ticketVal" id="recCode"></span></div>
+        <div class="ticketRow"><span class="ticketLabel">Validation</span><span class="ticketVal"><span class="badge badgePending">PENDING</span></span></div>
+        <button id="downloadTicketBtn" class="primaryBtn" type="button" style="width:100%; margin-top:10px;">Download Ticket (PNG)</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async function () {
+      var app = window.FestForgeApp;
+      await app.syncFromServer();
+      var events = app.getEvents();
+      var grid = document.getElementById("bookingEventGrid");
+      var formWrap = document.getElementById("bookingFormWrap");
+      var receiptWrap = document.getElementById("ticketReceiptWrap");
+      var activeEvent = null;
+      var latestTicket = null;
+
+      function selectEvent(eventId) {
+        var evt = app.getEventById(eventId);
+        if (!evt) return;
+        activeEvent = evt;
+        receiptWrap.style.display = "none";
+        formWrap.style.display = "block";
+        document.getElementById("bookingEventId").value = evt.eventId;
+        document.getElementById("selectedEventBadge").textContent = "Selected: " + evt.name;
+        document.getElementById("bookingTitle").textContent = "Book a Ticket — " + evt.name;
+        document.getElementById("collegeNameInput").value = evt.collegeName || "";
+        document.getElementById("festDetailsInput").value = evt.festDetails || "";
+        document.getElementById("vipPriceText").textContent = app.formatMoney(evt.vipPrice);
+        document.getElementById("nonVipPriceText").textContent = app.formatMoney(evt.normalPrice);
+        formWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      if (!events.length) {
+        grid.innerHTML = '<div class="emptyState">No events available right now.</div>';
+      } else {
+        grid.innerHTML = events.map(function (evt) {
+          return (
+            '<article class="eventCard">' +
+              '<div class="cardHeader">' +
+                '<div class="collegeTag">' + app.escapeHtml(evt.collegeName) + '</div>' +
+                '<h3 class="eventTitle">' + app.escapeHtml(evt.name) + '</h3>' +
+                '<div class="festTag">' + app.escapeHtml(evt.festDetails) + ' · ' + app.escapeHtml(evt.venue) + '</div>' +
+              '</div>' +
+              '<div class="cardFooter">' +
+                '<div class="priceDisplay">VIP <strong>' + app.formatMoney(evt.vipPrice) + '</strong> · Non-VIP <strong>' + app.formatMoney(evt.normalPrice) + '</strong></div>' +
+                '<button class="primaryBtn selectEvtBtn" type="button" data-id="' + app.escapeHtml(evt.eventId) + '">Select</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join("");
+
+        grid.querySelectorAll(".selectEvtBtn").forEach(function (btn) {
+          btn.addEventListener("click", function () { selectEvent(btn.getAttribute("data-id")); });
+        });
+      }
+
+      document.querySelectorAll('input[name="areaType"]').forEach(function (radio) {
+        radio.addEventListener("change", function () {
+          document.getElementById("vipCard").classList.toggle("tierCardActive", radio.value === "VIP");
+          document.getElementById("nonVipCard").classList.toggle("tierCardActive", radio.value === "NON_VIP");
+        });
+      });
+
+      document.getElementById("ticketForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (!activeEvent) return;
+        var chosenArea = document.querySelector('input[name="areaType"]:checked').value;
+        var res = await app.createTicket({
+          eventId: activeEvent.eventId,
+          buyerName: document.getElementById("buyerName").value,
+          buyerEmail: document.getElementById("buyerEmail").value,
+          collegeName: document.getElementById("collegeNameInput").value,
+          festDetails: document.getElementById("festDetailsInput").value,
+          areaType: chosenArea
+        });
+        if (!res || !res.ok) return;
+
+        latestTicket = res.ticket;
+        document.getElementById("recCollege").textContent = latestTicket.collegeName;
+        document.getElementById("recEvent").textContent = latestTicket.eventName;
+        document.getElementById("recFest").textContent = latestTicket.festDetails;
+        document.getElementById("recName").textContent = latestTicket.buyerName;
+        document.getElementById("recZone").textContent = latestTicket.areaType === "VIP" ? "VIP Area" : "Non-VIP Area";
+        document.getElementById("recPrice").textContent = app.formatMoney(latestTicket.priceShown);
+        document.getElementById("recCode").textContent = latestTicket.uniqueCode;
+
+        var qrBox = document.getElementById("recQrBox");
+        app.renderQrCanvas(qrBox, latestTicket.uniqueCode, 190);
+
+        receiptWrap.style.display = "block";
+        receiptWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      document.getElementById("downloadTicketBtn").addEventListener("click", function () {
+        if (!latestTicket) return;
+        app.downloadTicketPng(latestTicket, document.getElementById("recQrBox"));
+      });
+
+      var paramEvent = app.getQueryParam("eventId");
+      if (paramEvent) selectEvent(paramEvent);
+    })();
+  </script>
+</body>
+</html>

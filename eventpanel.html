@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Workspace — PDC9 FestForge</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topNav">
+    <a class="logoArea" href="admin.html">
+      <span class="logoMark">FF</span>
+      <span class="logoText">PDC9 FestForge</span>
+    </a>
+    <nav class="navLinks">
+      <a class="secondaryBtn" href="admin.html">Close &amp; Back to Cards</a>
+      <button id="logoutBtn" class="navBtn" type="button" style="background:none;border:none;cursor:pointer;">Logout</button>
+    </nav>
+  </header>
+
+  <main class="adminDashboard">
+    <div class="adminHeader">
+      <div>
+        <div id="evtCollegeLabel" class="collegeTag">COLLEGE</div>
+        <h1 id="evtTitleLabel" class="sectionTitle">Event Workspace</h1>
+        <p id="evtMetaLabel" class="festTag"></p>
+      </div>
+    </div>
+
+    <div class="tabNav">
+      <button class="tabBtn tabBtnActive" data-tab="tabTickets" type="button">Tickets &amp; Overview</button>
+      <button class="tabBtn" data-tab="tabSponsors" type="button">Sponsors</button>
+      <button class="tabBtn" data-tab="tabBudget" type="button">Budget &amp; Sheet</button>
+      <button class="tabBtn" data-tab="tabOps" type="button">Admin Ops</button>
+      <button class="tabBtn" data-tab="tabScanner" type="button">QR Scanner</button>
+    </div>
+
+    <section id="tabTickets" class="tabContent tabContentActive">
+      <div class="statsRow" id="ticketStatsRow"></div>
+      <table class="dataTable">
+        <thead><tr><th>Code</th><th>Attendee</th><th>Zone</th><th>Status</th><th>Scans</th></tr></thead>
+        <tbody id="ticketsTableBody"></tbody>
+      </table>
+    </section>
+
+    <section id="tabSponsors" class="tabContent">
+      <form id="sponsorForm" class="formContainer" style="margin:0 0 20px; max-width:100%;">
+        <h3 class="formTitle" style="font-size:19px;">Add Sponsor Card</h3>
+        <div class="inputRow">
+          <div class="inputGroup">
+            <label class="inputLabel" for="spName">Company Name</label>
+            <input class="textInput" id="spName" type="text" required placeholder="Company name" />
+          </div>
+          <div class="inputGroup">
+            <label class="inputLabel" for="spDetails">Company Details</label>
+            <input class="textInput" id="spDetails" type="text" placeholder="Sector, POC, notes" />
+          </div>
+        </div>
+        <div class="inputRow">
+          <div class="inputGroup">
+            <label class="inputLabel" for="spGives">What Sponsor Gives</label>
+            <input class="textInput" id="spGives" type="text" placeholder="Cash, gear, stalls" />
+          </div>
+          <div class="inputGroup">
+            <label class="inputLabel" for="spAmount">Monetary Amount (₹)</label>
+            <input class="textInput" id="spAmount" type="number" min="0" value="0" />
+          </div>
+        </div>
+        <div class="inputRow">
+          <div class="inputGroup">
+            <label class="inputLabel" for="spDelivUs">Deliverables Required From Us</label>
+            <input class="textInput" id="spDelivUs" type="text" placeholder="Stage logo, reels, passes" />
+          </div>
+          <div class="inputGroup">
+            <label class="inputLabel" for="spDelivThem">Deliverables From Sponsor</label>
+            <input class="textInput" id="spDelivThem" type="text" placeholder="Speakers, booth setup" />
+          </div>
+        </div>
+        <div class="inputRow">
+          <div class="inputGroup">
+            <label class="inputLabel">Type</label>
+            <div style="display:flex; gap:16px; padding-top:6px;">
+              <label><input type="checkbox" id="spMonetary" /> Monetary</label>
+              <label><input type="checkbox" id="spInKind" /> In-Kind</label>
+            </div>
+          </div>
+          <div class="inputGroup">
+            <label class="inputLabel" for="spInKindVal">In-Kind Value (₹) &amp; Items</label>
+            <div style="display:flex; gap:8px;">
+              <input class="textInput" id="spInKindVal" type="number" min="0" value="0" style="max-width:130px;" />
+              <input class="textInput" id="spInKindItems" type="text" placeholder="Items list" />
+            </div>
+          </div>
+        </div>
+        <div class="inputRow">
+          <div class="inputGroup">
+            <label class="inputLabel" for="spLoop">In Loop?</label>
+            <select id="spLoop">
+              <option value="IN_LOOP">In Loop</option>
+              <option value="NOT_IN_LOOP">Not in Loop</option>
+            </select>
+          </div>
+          <div class="inputGroup">
+            <label class="inputLabel" for="spApproval">Approval</label>
+            <select id="spApproval">
+              <option value="PENDING">Pending</option>
+              <option value="APPROVED">Approved</option>
+              <option value="REJECTED">Rejected</option>
+            </select>
+          </div>
+        </div>
+        <div class="inputRow">
+          <div class="inputGroup">
+            <label class="inputLabel" for="spArrival">Arrival</label>
+            <select id="spArrival">
+              <option value="COMING">Coming</option>
+              <option value="ARRIVED">Arrived</option>
+              <option value="NOT_COMING">Not Coming</option>
+            </select>
+          </div>
+          <div class="inputGroup">
+            <label class="inputLabel" for="spMou">MoU Status</label>
+            <select id="spMou">
+              <option value="NOT_SIGNED">MoU Not Signed</option>
+              <option value="SIGNED">MoU Signed</option>
+            </select>
+          </div>
+        </div>
+        <button class="primaryBtn" type="submit">Save Sponsor Card</button>
+      </form>
+
+      <div id="sponsorsCardGrid" class="sponsorGrid"></div>
+    </section>
+
+    <section id="tabBudget" class="tabContent">
+      <div class="statsRow" id="budgetStatsRow"></div>
+      <div id="budgetEvaluatorBox" class="evalBanner"></div>
+
+      <form id="allocForm" class="inputRow" style="margin-bottom:14px;">
+        <select id="allocCategory">
+          <option value="Production">Production</option>
+          <option value="Artist">Artist</option>
+          <option value="Marketing">Marketing</option>
+          <option value="Operations">Operations</option>
+        </select>
+        <div style="display:flex; gap:10px;">
+          <input class="textInput" id="allocLabel" type="text" required placeholder="Allocation note (e.g. Revised college cap)" />
+          <input class="textInput" id="allocAmount" type="number" min="0" required placeholder="₹ Amount" style="max-width:140px;" />
+          <button class="primaryBtn" type="submit">Add / Revise</button>
+        </div>
+      </form>
+
+      <table class="dataTable" style="margin-bottom:24px;">
+        <thead><tr><th>Category</th><th>Allocation Label</th><th>Amount</th><th>Delete</th></tr></thead>
+        <tbody id="allocTableBody"></tbody>
+      </table>
+
+      <div class="adminHeader" style="margin-bottom:10px;">
+        <h3 class="formTitle" style="font-size:19px; margin:0;">Expense Manage Sheet</h3>
+        <button id="exportCsvBtn" class="secondaryBtn" type="button">Export CSV</button>
+      </div>
+      <form id="expenseForm" class="inputRow" style="margin-bottom:14px;">
+        <select id="expCategory">
+          <option value="Production">Production</option>
+          <option value="Artist">Artist</option>
+          <option value="Marketing">Marketing</option>
+          <option value="Operations">Operations</option>
+        </select>
+        <div style="display:flex; gap:10px;">
+          <input class="textInput" id="expenseTitle" type="text" required placeholder="Expense item" />
+          <input class="textInput" id="expenseAmount" type="number" min="0" required placeholder="₹ Amount" style="max-width:140px;" />
+          <button class="primaryBtn" type="submit">Add Row</button>
+        </div>
+      </form>
+      <table class="dataTable">
+        <thead><tr><th>Category</th><th>Item</th><th>Amount</th><th>Delete</th></tr></thead>
+        <tbody id="expensesTableBody"></tbody>
+      </table>
+    </section>
+
+    <section id="tabOps" class="tabContent">
+      <form id="opsForm" class="formContainer" style="margin:0; max-width:100%;">
+        <div class="inputGroup">
+          <label class="inputLabel" for="opsBudgetInput">Base / Fallback Budget (₹)</label>
+          <input class="textInput" id="opsBudgetInput" type="number" min="0" />
+        </div>
+        <div class="inputGroup">
+          <label class="inputLabel" for="opsNoteInput">Operations / Stage Notes</label>
+          <textarea id="opsNoteInput" rows="4"></textarea>
+        </div>
+        <button class="primaryBtn" type="submit">Save Ops Changes</button>
+      </form>
+    </section>
+
+    <section id="tabScanner" class="tabContent">
+      <div class="scannerWrap">
+        <div class="scanPanel">
+          <div class="scanBox">
+            <div id="qrReader"></div>
+            <div class="scanLine"></div>
+          </div>
+          <div style="display:flex; gap:10px; margin-bottom:12px;">
+            <button id="startCamBtn" class="primaryBtn" type="button" style="flex:1;">Start Camera</button>
+            <button id="stopCamBtn" class="secondaryBtn" type="button" style="flex:1;">Stop Camera</button>
+          </div>
+          <form id="manualScanForm" style="display:flex; gap:10px;">
+            <input class="textInput" id="manualCodeInput" type="text" placeholder="Enter or paste Pass ID" />
+            <button class="secondaryBtn" type="submit">Check</button>
+          </form>
+        </div>
+
+        <div class="scanPanel">
+          <h3 class="formTitle" style="font-size:19px;">Pass Verification</h3>
+          <div id="scanResultBox" class="emptyState">Scan a QR pass or enter its Pass ID.</div>
+          <div class="actionBtnRow">
+            <button id="approvePassBtn" class="approveBtn" type="button" disabled>Approve</button>
+            <button id="rejectPassBtn" class="rejectBtn" type="button" disabled>Reject</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="editSponsorModal" class="modalBackdrop">
+    <div class="modalCard">
+      <div class="adminHeader" style="margin-bottom:14px;">
+        <h3 class="formTitle" style="margin:0;">Update Sponsor Card</h3>
+        <button id="closeEditSpBtn" class="secondaryBtn" type="button">Close</button>
+      </div>
+      <form id="editSponsorForm">
+        <input type="hidden" id="editSpId" />
+        <div class="inputRow">
+          <div class="inputGroup"><label class="inputLabel" for="editSpName">Company Name</label><input class="textInput" id="editSpName" required /></div>
+          <div class="inputGroup"><label class="inputLabel" for="editSpDetails">Company Details</label><input class="textInput" id="editSpDetails" /></div>
+        </div>
+        <div class="inputRow">
+          <div class="inputGroup"><label class="inputLabel" for="editSpGives">What Sponsor Gives</label><input class="textInput" id="editSpGives" /></div>
+          <div class="inputGroup"><label class="inputLabel" for="editSpAmount">Monetary Amount (₹)</label><input class="textInput" id="editSpAmount" type="number" min="0" /></div>
+        </div>
+        <div class="inputRow">
+          <div class="inputGroup"><label class="inputLabel" for="editSpDelivUs">Deliverables From Us</label><input class="textInput" id="editSpDelivUs" /></div>
+          <div class="inputGroup"><label class="inputLabel" for="editSpDelivThem">Deliverables From Sponsor</label><input class="textInput" id="editSpDelivThem" /></div>
+        </div>
+        <div class="inputRow">
+          <div class="inputGroup">
+            <label><input type="checkbox" id="editSpMonetary" /> Monetary</label>
+            <label style="margin-left:14px;"><input type="checkbox" id="editSpInKind" /> In-Kind</label>
+          </div>
+          <div class="inputGroup" style="display:flex; gap:8px;">
+            <input class="textInput" id="editSpInKindVal" type="number" min="0" placeholder="In-Kind ₹" style="max-width:120px;" />
+            <input class="textInput" id="editSpInKindItems" placeholder="In-Kind items" />
+          </div>
+        </div>
+        <div class="inputRow">
+          <div class="inputGroup"><label class="inputLabel" for="editSpLoop">Loop</label><select id="editSpLoop"><option value="IN_LOOP">IN_LOOP</option><option value="NOT_IN_LOOP">NOT_IN_LOOP</option></select></div>
+          <div class="inputGroup"><label class="inputLabel" for="editSpApproval">Approval</label><select id="editSpApproval"><option value="PENDING">PENDING</option><option value="APPROVED">APPROVED</option><option value="REJECTED">REJECTED</option></select></div>
+        </div>
+        <div class="inputRow">
+          <div class="inputGroup"><label class="inputLabel" for="editSpArrival">Arrival</label><select id="editSpArrival"><option value="COMING">COMING</option><option value="ARRIVED">ARRIVED</option><option value="NOT_COMING">NOT_COMING</option></select></div>
+          <div class="inputGroup"><label class="inputLabel" for="editSpMou">MoU</label><select id="editSpMou"><option value="NOT_SIGNED">NOT_SIGNED</option><option value="SIGNED">SIGNED</option></select></div>
+        </div>
+        <button class="primaryBtn" type="submit" style="width:100%;">Save Sponsor Update</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    (async function () {
+      var app = window.FestForgeApp;
+      var admin = window.FestForgeAdmin;
+      if (!(await admin.requireAdminAuth())) return;
+
+      var eventId = app.getQueryParam("eventId");
+      await app.syncFromServer(eventId);
+      var evt = app.getEventById(eventId);
+      if (!evt) { window.location.href = "admin.html"; return; }
+
+      var currentScannedTicket = null;
+      var qrScanner = null;
+      var latestSponsors = [];
+
+      document.getElementById("logoutBtn").addEventListener("click", admin.logoutAdmin);
+
+      document.querySelectorAll(".tabBtn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".tabBtn").forEach(function (b) { b.classList.remove("tabBtnActive"); });
+          document.querySelectorAll(".tabContent").forEach(function (c) { c.classList.remove("tabContentActive"); });
+          btn.classList.add("tabBtnActive");
+          document.getElementById(btn.getAttribute("data-tab")).classList.add("tabContentActive");
+        });
+      });
+
+      var editModal = document.getElementById("editSponsorModal");
+      document.getElementById("closeEditSpBtn").addEventListener("click", function () {
+        editModal.classList.remove("modalBackdropOpen");
+      });
+
+      document.getElementById("editSponsorForm").addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var id = document.getElementById("editSpId").value;
+        await admin.updateSponsor(id, {
+          name: document.getElementById("editSpName").value,
+          companyDetails: document.getElementById("editSpDetails").value,
+          whatSponsorGives: document.getElementById("editSpGives").value,
+          amount: document.getElementById("editSpAmount").value,
+          deliverablesFromUs: document.getElementById("editSpDelivUs").value,
+          deliverablesFromThem: document.getElementById("editSpDelivThem").value,
+          isMonetary: document.getElementById("editSpMonetary").checked,
+          isInKind: document.getElementById("editSpInKind").checked,
+          inKindValue: document.getElementById("editSpInKindVal").value,
+          inKindDetails: document.getElementById("editSpInKindItems").value,
+          loopStatus: document.getElementById("editSpLoop").value,
+          approvalStatus: document.getElementById("editSpApproval").value,
+          arrivalStatus: document.getElementById("editSpArrival").value,
+          mouStatus: document.getElementById("editSpMou").value
+        });
+        editModal.classList.remove("modalBackdropOpen");
+        await renderAll();
+      });
+
+      async function renderAll() {
+        await app.syncFromServer(eventId);
+        evt = app.getEventById(eventId);
+        if (!evt) return;
+
+        var tickets = app.getTicketsByEvent(eventId);
+        var sponsors = evt.sponsors || [];
+        latestSponsors = sponsors;
+        var expenses = evt.expenses || [];
+        var allocs = evt.budgetAllocations || [];
+
+        document.getElementById("evtCollegeLabel").textContent = evt.collegeName;
+        document.getElementById("evtTitleLabel").textContent = evt.name;
+        document.getElementById("evtMetaLabel").textContent = evt.festDetails + " · " + evt.date + " · " + evt.venue;
+
+        var vipCount = tickets.filter(function (t) { return t.areaType === "VIP"; }).length;
+        var approvedCount = tickets.filter(function (t) { return t.status === "APPROVED"; }).length;
+        document.getElementById("ticketStatsRow").innerHTML =
+          '<div class="statCard"><div class="statLabel">Total Tickets</div><div class="statValue">' + tickets.length + '</div></div>' +
+          '<div class="statCard"><div class="statLabel">VIP Passes</div><div class="statValue">' + vipCount + '</div></div>' +
+          '<div class="statCard"><div class="statLabel">Approved</div><div class="statValue">' + approvedCount + '</div></div>';
+
+        document.getElementById("ticketsTableBody").innerHTML = tickets.length ? tickets.map(function (t) {
+          var cls = t.status === "APPROVED" ? "badgeApproved" : (t.status === "REJECTED" ? "badgeRejected" : "badgePending");
+          return '<tr><td>' + app.escapeHtml(t.uniqueCode) + '</td><td>' + app.escapeHtml(t.buyerName) + '</td><td>' + t.areaType + '</td><td><span class="badge ' + cls + '">' + t.status + '</span></td><td>' + t.scanCount + '</td></tr>';
+        }).join("") : '<tr><td colspan="5" class="festTag">No tickets booked yet.</td></tr>';
+
+        var grid = document.getElementById("sponsorsCardGrid");
+        grid.innerHTML = sponsors.length ? sponsors.map(function (s) {
+          var flags = [
+            s.isMonetary ? "Monetary: " + app.formatMoney(s.amount) : null,
+            s.isInKind ? "In-Kind: " + app.formatMoney(s.inKindValue) + (s.inKindDetails ? " (" + s.inKindDetails + ")" : "") : null,
+            s.loopStatus,
+            s.approvalStatus,
+            s.arrivalStatus,
+            s.mouStatus
+          ].filter(Boolean);
+          return (
+            '<article class="sponsorCard">' +
+              '<div class="collegeTag">' + app.escapeHtml(s.name) + '</div>' +
+              '<div class="sponsorMeta">' + app.escapeHtml(s.companyDetails || "No details") + '</div>' +
+              '<div class="sponsorMeta"><strong>Gives:</strong> ' + app.escapeHtml(s.whatSponsorGives || "-") + '</div>' +
+              '<div class="sponsorMeta"><strong>From Us:</strong> ' + app.escapeHtml(s.deliverablesFromUs || "-") + '</div>' +
+              '<div class="sponsorMeta"><strong>From Sponsor:</strong> ' + app.escapeHtml(s.deliverablesFromThem || "-") + '</div>' +
+              '<div class="sponsorFlags">' + flags.map(function (f) { return '<span class="badge badgePending">' + app.escapeHtml(f) + '</span>'; }).join("") + '</div>' +
+              '<div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">' +
+                '<button class="secondaryBtn editSpBtn" type="button" data-id="' + app.escapeHtml(s.sponsorId) + '">Update</button>' +
+                '<button class="secondaryBtn toggleSpBtn" type="button" data-id="' + app.escapeHtml(s.sponsorId) + '">Toggle Arrival</button>' +
+                '<button class="dangerBtn delSpBtn" type="button" data-id="' + app.escapeHtml(s.sponsorId) + '">Delete</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join("") : '<div class="emptyState">No sponsor cards yet.</div>';
+
+        grid.querySelectorAll(".editSpBtn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var sp = latestSponsors.find(function (x) { return x.sponsorId === btn.getAttribute("data-id"); });
+            if (!sp) return;
+            document.getElementById("editSpId").value = sp.sponsorId;
+            document.getElementById("editSpName").value = sp.name || "";
+            document.getElementById("editSpDetails").value = sp.companyDetails || "";
+            document.getElementById("editSpGives").value = sp.whatSponsorGives || "";
+            document.getElementById("editSpAmount").value = sp.amount || 0;
+            document.getElementById("editSpDelivUs").value = sp.deliverablesFromUs || "";
+            document.getElementById("editSpDelivThem").value = sp.deliverablesFromThem || "";
+            document.getElementById("editSpMonetary").checked = Boolean(sp.isMonetary);
+            document.getElementById("editSpInKind").checked = Boolean(sp.isInKind);
+            document.getElementById("editSpInKindVal").value = sp.inKindValue || 0;
+            document.getElementById("editSpInKindItems").value = sp.inKindDetails || "";
+            document.getElementById("editSpLoop").value = sp.loopStatus || "IN_LOOP";
+            document.getElementById("editSpApproval").value = sp.approvalStatus || "PENDING";
+            document.getElementById("editSpArrival").value = sp.arrivalStatus || "COMING";
+            document.getElementById("editSpMou").value = sp.mouStatus || "NOT_SIGNED";
+            editModal.classList.add("modalBackdropOpen");
+          });
+        });
+        grid.querySelectorAll(".toggleSpBtn").forEach(function (btn) {
+          btn.addEventListener("click", async function () { await admin.toggleSponsorStatus(btn.getAttribute("data-id")); await renderAll(); });
+        });
+        grid.querySelectorAll(".delSpBtn").forEach(function (btn) {
+          btn.addEventListener("click", async function () { await admin.deleteSponsor(btn.getAttribute("data-id")); await renderAll(); });
+        });
+
+        var allocSum = allocs.reduce(function (a, b) { return a + Number(b.amount || 0); }, 0);
+        var effectiveBudget = allocs.length ? allocSum : Number(evt.budgetTotal || 0);
+        var spent = expenses.reduce(function (a, b) { return a + Number(b.amount || 0); }, 0);
+        var remaining = effectiveBudget - spent;
+
+        var byCat = {};
+        allocs.forEach(function (a) { byCat[a.category] = (byCat[a.category] || 0) + Number(a.amount || 0); });
+        var spentByCat = {};
+        expenses.forEach(function (e) { spentByCat[e.category] = (spentByCat[e.category] || 0) + Number(e.amount || 0); });
+
+        document.getElementById("budgetStatsRow").innerHTML =
+          '<div class="statCard"><div class="statLabel">Effective Budget</div><div class="statValue">' + app.formatMoney(effectiveBudget) + '</div></div>' +
+          '<div class="statCard"><div class="statLabel">Expenses Spent</div><div class="statValue">' + app.formatMoney(spent) + '</div></div>' +
+          '<div class="statCard"><div class="statLabel">Remaining</div><div class="statValue">' + app.formatMoney(remaining) + '</div></div>';
+
+        var ratio = effectiveBudget ? Math.round((spent / effectiveBudget) * 100) : 0;
+        var calcText = Object.keys(byCat).length
+          ? Object.keys(byCat).map(function (k) { return k + ": " + app.formatMoney(byCat[k]) + " (spent " + app.formatMoney(spentByCat[k] || 0) + ")"; }).join(" · ")
+          : "Add budget allocations below to break down Production, Artist, etc.";
+
+        document.getElementById("budgetEvaluatorBox").innerHTML =
+          '<strong>Evaluator:</strong> ' + ratio + '% used · ' + (remaining < 0 ? '<span style="color:#f87171;">Over budget by ' + app.formatMoney(Math.abs(remaining)) + '</span>' : 'Within budget') +
+          '<div class="festTag" style="margin-top:6px;"><strong>Calculator:</strong> ' + app.escapeHtml(calcText) + '</div>';
+
+        document.getElementById("allocTableBody").innerHTML = allocs.length ? allocs.map(function (a) {
+          return '<tr><td>' + app.escapeHtml(a.category) + '</td><td>' + app.escapeHtml(a.label) + '</td><td>' + app.formatMoney(a.amount) + '</td><td><button class="dangerBtn delAllocBtn" type="button" data-id="' + app.escapeHtml(a.allocationId) + '">Delete</button></td></tr>';
+        }).join("") : '<tr><td colspan="4" class="festTag">No allocations added yet (using base budget ' + app.formatMoney(evt.budgetTotal) + ').</td></tr>';
+
+        document.querySelectorAll(".delAllocBtn").forEach(function (btn) {
+          btn.addEventListener("click", async function () { await admin.deleteBudgetAllocation(btn.getAttribute("data-id")); await renderAll(); });
+        });
+
+        document.getElementById("expensesTableBody").innerHTML = expenses.length ? expenses.map(function (ex) {
+          return '<tr><td>' + app.escapeHtml(ex.category || "General") + '</td><td>' + app.escapeHtml(ex.title) + '</td><td>' + app.formatMoney(ex.amount) + '</td><td><button class="dangerBtn delExpBtn" type="button" data-id="' + app.escapeHtml(ex.expenseId) + '">Delete</button></td></tr>';
+        }).join("") : '<tr><td colspan="4" class="festTag">No expense rows yet.</td></tr>';
+
+        document.querySelectorAll(".delExpBtn").forEach(function (btn) {
+          btn.addEventListener("click", async function () { await admin.deleteExpense(btn.getAttribute("data-id")); await renderAll(); });
+        });
+
+        document.getElementById("exportCsvBtn").onclick = function () {
+          var rows = [["Category", "Item", "Amount"]].concat(expenses.map(function (ex) { return [ex.category || "General", ex.title, ex.amount]; }));
+          var csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
+          var blob = new Blob([csv], { type: "text/csv" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = evt.name + "_expenses.csv";
+          a.click();
+        };
+
+        document.getElementById("opsBudgetInput").value = evt.budgetTotal || 0;
+        document.getElementById("opsNoteInput").value = evt.opsNote || "";
+      }
+
+      document.getElementById("sponsorForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        await admin.addSponsor(eventId, {
+          name: document.getElementById("spName").value,
+          companyDetails: document.getElementById("spDetails").value,
+          whatSponsorGives: document.getElementById("spGives").value,
+          deliverablesFromUs: document.getElementById("spDelivUs").value,
+          deliverablesFromThem: document.getElementById("spDelivThem").value,
+          isMonetary: document.getElementById("spMonetary").checked,
+          isInKind: document.getElementById("spInKind").checked,
+          inKindValue: document.getElementById("spInKindVal").value,
+          inKindDetails: document.getElementById("spInKindItems").value,
+          amount: document.getElementById("spAmount").value,
+          loopStatus: document.getElementById("spLoop").value,
+          approvalStatus: document.getElementById("spApproval").value,
+          arrivalStatus: document.getElementById("spArrival").value,
+          mouStatus: document.getElementById("spMou").value
+        });
+        e.target.reset();
+        await renderAll();
+      });
+
+      document.getElementById("allocForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        await admin.addBudgetAllocation(eventId, {
+          category: document.getElementById("allocCategory").value,
+          label: document.getElementById("allocLabel").value,
+          amount: document.getElementById("allocAmount").value
+        });
+        e.target.reset();
+        await renderAll();
+      });
+
+      document.getElementById("expenseForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        await admin.addExpense(eventId, {
+          category: document.getElementById("expCategory").value,
+          title: document.getElementById("expenseTitle").value,
+          amount: document.getElementById("expenseAmount").value
+        });
+        e.target.reset();
+        await renderAll();
+      });
+
+      document.getElementById("opsForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        await admin.updateEventBudgetAndOps(eventId, document.getElementById("opsBudgetInput").value, document.getElementById("opsNoteInput").value);
+        await renderAll();
+      });
+
+      async function handleCodeScan(code) {
+        var res = await admin.inspectTicketForEvent(eventId, code);
+        var box = document.getElementById("scanResultBox");
+        var approveBtn = document.getElementById("approvePassBtn");
+        var rejectBtn = document.getElementById("rejectPassBtn");
+
+        if (!res || !res.ok) {
+          currentScannedTicket = null;
+          approveBtn.disabled = true;
+          rejectBtn.disabled = true;
+          box.innerHTML = '<div class="badge badgeRejected" style="margin-bottom:10px;">' + app.escapeHtml((res && res.reason) || "ERROR") + '</div><div>' + app.escapeHtml((res && res.message) || "Scan failed.") + '</div>';
+          return;
+        }
+
+        var t = res.ticket;
+        currentScannedTicket = t;
+        var isPending = t.status === "PENDING";
+        approveBtn.disabled = !isPending;
+        rejectBtn.disabled = !isPending;
+
+        var badgeClass = t.status === "APPROVED" ? "badgeApproved" : (t.status === "REJECTED" ? "badgeRejected" : "badgePending");
+        box.innerHTML =
+          '<div class="badge ' + badgeClass + '" style="margin-bottom:10px;">' + t.status + ' · Scans: ' + t.scanCount + '</div>' +
+          '<div class="ticketRow"><span class="ticketLabel">Pass ID</span><span class="ticketVal">' + app.escapeHtml(t.uniqueCode) + '</span></div>' +
+          '<div class="ticketRow"><span class="ticketLabel">Attendee</span><span class="ticketVal">' + app.escapeHtml(t.buyerName) + '</span></div>' +
+          '<div class="ticketRow"><span class="ticketLabel">Zone</span><span class="ticketVal">' + app.escapeHtml(t.areaType) + '</span></div>';
+
+        await renderAll();
+      }
+
+      document.getElementById("manualScanForm").addEventListener("submit", async function (e) { e.preventDefault(); await handleCodeScan(document.getElementById("manualCodeInput").value); });
+      document.getElementById("approvePassBtn").addEventListener("click", async function () { if (!currentScannedTicket) return; await admin.setTicketStatus(currentScannedTicket.ticketId, "APPROVED"); await handleCodeScan(currentScannedTicket.uniqueCode); });
+      document.getElementById("rejectPassBtn").addEventListener("click", async function () { if (!currentScannedTicket) return; await admin.setTicketStatus(currentScannedTicket.ticketId, "REJECTED"); await handleCodeScan(currentScannedTicket.uniqueCode); });
+
+      document.getElementById("startCamBtn").addEventListener("click", function () {
+        if (!window.Html5Qrcode || qrScanner) return;
+        qrScanner = new window.Html5Qrcode("qrReader");
+        qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 260, height: 260 } }, function (decodedText) { handleCodeScan(decodedText); }).catch(function () { qrScanner = null; });
+      });
+
+      document.getElementById("stopCamBtn").addEventListener("click", function () {
+        if (!qrScanner) return;
+        qrScanner.stop().then(function () { qrScanner.clear(); qrScanner = null; }).catch(function () {});
+      });
+
+      await renderAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login — PDC9 FestForge</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topNav">
+    <a class="logoArea" href="index.html">
+      <span class="logoMark">FF</span>
+      <span class="logoText">PDC9 FestForge</span>
+    </a>
+    <nav class="navLinks">
+      <a class="navBtn" href="index.html">Home</a>
+      <a class="navBtn" href="tickets.html">Book Ticket</a>
+    </nav>
+  </header>
+
+  <main class="formContainer">
+    <h1 class="formTitle">Admin Panel Login</h1>
+    <p class="formSubtitle">Sign in using the email and password configured in your server <code>.env</code>.</p>
+
+    <form id="loginForm">
+      <div class="inputGroup">
+        <label class="inputLabel" for="adminEmail">Email</label>
+        <input class="textInput" id="adminEmail" type="email" required placeholder="admin@yourdomain.com" />
+      </div>
+      <div class="inputGroup">
+        <label class="inputLabel" for="adminPassword">Password</label>
+        <input class="textInput" id="adminPassword" type="password" required placeholder="Enter password" />
+      </div>
+      <p id="loginError" style="color:#f87171; font-size:13px; margin-bottom:14px; display:none;"></p>
+      <button class="primaryBtn" type="submit" style="width:100%;">Sign In to Admin</button>
+    </form>
+  </main>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const err = document.getElementById("loginError");
+      err.style.display = "none";
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: document.getElementById("adminEmail").value,
+          password: document.getElementById("adminPassword").value
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        window.location.href = "admin.html";
+      } else {
+        err.textContent = data.message || "Invalid email or password.";
+        err.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>

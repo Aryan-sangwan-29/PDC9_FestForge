@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — PDC9 FestForge</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topNav">
+    <a class="logoArea" href="index.html">
+      <span class="logoMark">FF</span>
+      <span class="logoText">PDC9 FestForge</span>
+    </a>
+    <nav class="navLinks">
+      <a class="navBtn" href="index.html">Home</a>
+      <a class="navBtn" href="tickets.html">Public Booking</a>
+      <button id="logoutBtn" class="secondaryBtn" type="button">Logout</button>
+    </nav>
+  </header>
+
+  <main class="adminDashboard">
+    <div class="adminHeader">
+      <div>
+        <h1 class="sectionTitle">Event <span>Cards</span></h1>
+        <p class="festTag">Open any event workspace or delete an event card directly.</p>
+      </div>
+      <button id="openCreateModalBtn" class="primaryBtn" type="button">+ Create Your Event</button>
+    </div>
+
+    <div class="statsRow">
+      <div class="statCard"><div class="statLabel">Total Events</div><div id="statEvents" class="statValue">0</div></div>
+      <div class="statCard"><div class="statLabel">Tickets Issued</div><div id="statTickets" class="statValue">0</div></div>
+      <div class="statCard"><div class="statLabel">Approved Entries</div><div id="statApproved" class="statValue">0</div></div>
+    </div>
+
+    <div id="adminEventGrid" class="eventGrid"></div>
+  </main>
+
+  <div id="createEventModal" class="modalBackdrop">
+    <div class="modalCard">
+      <div class="adminHeader" style="margin-bottom:16px;">
+        <h2 class="formTitle" style="margin:0;">Create Your Event</h2>
+        <button id="closeCreateModalBtn" class="secondaryBtn" type="button">Close</button>
+      </div>
+      <form id="createEventForm">
+        <div class="inputRow">
+          <div class="inputGroup">
+            <label class="inputLabel" for="evtName">Event Name</label>
+            <input class="textInput" id="evtName" type="text" required placeholder="e.g. Damru" />
+          </div>
+          <div class="inputGroup">
+            <label class="inputLabel" for="evtCollege">College Name</label>
+            <input class="textInput" id="evtCollege" type="text" required placeholder="e.g. Rishihood University" />
+          </div>
+        </div>
+        <div class="inputGroup">
+          <label class="inputLabel" for="evtFest">Fest Details</label>
+          <input class="textInput" id="evtFest" type="text" required placeholder="e.g. Annual Cultural Night" />
+        </div>
+        <div class="inputRow">
+          <div class="inputGroup">
+            <label class="inputLabel" for="evtDate">Date</label>
+            <input class="textInput" id="evtDate" type="date" required />
+          </div>
+          <div class="inputGroup">
+            <label class="inputLabel" for="evtVenue">Venue</label>
+            <input class="textInput" id="evtVenue" type="text" required placeholder="Main Stage" />
+          </div>
+        </div>
+        <div class="inputRow">
+          <div class="inputGroup">
+            <label class="inputLabel" for="evtVipPrice">VIP Price (₹)</label>
+            <input class="textInput" id="evtVipPrice" type="number" min="0" value="999" required />
+          </div>
+          <div class="inputGroup">
+            <label class="inputLabel" for="evtNormalPrice">Non-VIP Price (₹)</label>
+            <input class="textInput" id="evtNormalPrice" type="number" min="0" value="399" required />
+          </div>
+        </div>
+        <div class="inputGroup">
+          <label class="inputLabel" for="evtBudget">Initial Budget (₹)</label>
+          <input class="textInput" id="evtBudget" type="number" min="0" value="100000" required />
+        </div>
+        <div class="inputGroup">
+          <label class="inputLabel" for="evtOpsNote">Ops / Stage Notes</label>
+          <textarea id="evtOpsNote" rows="2"></textarea>
+        </div>
+        <button class="primaryBtn" type="submit" style="width:100%;">Save Event Card</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    (async function () {
+      var admin = window.FestForgeAdmin;
+      var app = window.FestForgeApp;
+      if (!(await admin.requireAdminAuth())) return;
+
+      var modal = document.getElementById("createEventModal");
+      document.getElementById("openCreateModalBtn").addEventListener("click", function () { modal.classList.add("modalBackdropOpen"); });
+      document.getElementById("closeCreateModalBtn").addEventListener("click", function () { modal.classList.remove("modalBackdropOpen"); });
+      document.getElementById("logoutBtn").addEventListener("click", admin.logoutAdmin);
+
+      async function renderCards() {
+        var state = await app.syncFromServer();
+        var events = state.events;
+        var tickets = state.tickets;
+        var approved = tickets.filter(function (t) { return t.status === "APPROVED"; }).length;
+
+        document.getElementById("statEvents").textContent = events.length;
+        document.getElementById("statTickets").textContent = tickets.length;
+        document.getElementById("statApproved").textContent = approved;
+
+        var grid = document.getElementById("adminEventGrid");
+        if (!events.length) {
+          grid.innerHTML = '<div class="emptyState">No event cards yet. Click "+ Create Your Event".</div>';
+          return;
+        }
+
+        grid.innerHTML = events.map(function (evt) {
+          var count = tickets.filter(function (t) { return t.eventId === evt.eventId; }).length;
+          return (
+            '<article class="eventCard">' +
+              '<div class="cardHeader">' +
+                '<div class="collegeTag">' + app.escapeHtml(evt.collegeName) + '</div>' +
+                '<h3 class="eventTitle">' + app.escapeHtml(evt.name) + '</h3>' +
+                '<div class="festTag">' + app.escapeHtml(evt.festDetails) + ' · ' + app.escapeHtml(evt.date || "TBA") + '</div>' +
+                '<div class="eventMeta">' +
+                  '<span>Tickets: ' + count + '</span>' +
+                  '<span>Budget: ' + app.formatMoney(evt.budgetTotal) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="cardFooter">' +
+                '<button class="dangerBtn delEvtBtn" type="button" data-id="' + app.escapeHtml(evt.eventId) + '">Delete</button>' +
+                '<a class="primaryBtn" href="eventpanel.html?eventId=' + encodeURIComponent(evt.eventId) + '">Open Workspace</a>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join("");
+
+        grid.querySelectorAll(".delEvtBtn").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            if (!confirm("Delete this event and all its tickets/sponsors/expenses?")) return;
+            await admin.deleteEvent(btn.getAttribute("data-id"));
+            await renderCards();
+          });
+        });
+      }
+
+      document.getElementById("createEventForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        await admin.createEvent({
+          name: document.getElementById("evtName").value,
+          collegeName: document.getElementById("evtCollege").value,
+          festDetails: document.getElementById("evtFest").value,
+          date: document.getElementById("evtDate").value,
+          venue: document.getElementById("evtVenue").value,
+          vipPrice: document.getElementById("evtVipPrice").value,
+          normalPrice: document.getElementById("evtNormalPrice").value,
+          budgetTotal: document.getElementById("evtBudget").value,
+          opsNote: document.getElementById("evtOpsNote").value
+        });
+        e.target.reset();
+        modal.classList.remove("modalBackdropOpen");
+        await renderCards();
+      });
+
+      await renderCards();
+    })();
+  </script>
+</body>
+</html>
