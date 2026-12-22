@@ -5,14 +5,14 @@ Event management, public QR ticketing, sponsor CRM, budget emulator, and gate-ve
 ## Problem Statement
 College fests and live concerts often suffer from fragmented spreadsheets, browser-only (`localStorage`) ticket states that fail across devices and incognito tabs, weak organizer access control, and manual gate checks that allow duplicate or wrong-event pass entries. Organizers also need flexible budget revisions, category-level expense tracking, and structured sponsor tracking (monetary vs. in-kind, deliverables, MoU, loop, and arrival status).
 
+## Vercel Deployed Link
+- **Live URL:** `https://pdc9-artforgestudio.vercel.app` *(update with your live Vercel URL after deployment)*
+
 ## Solution
 PDC9 FestForge replaces browser-only state with a Node.js + Express + Prisma ORM + SQLite backend backed by `HttpOnly` signed session cookies and `.env`-driven admin credentials (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`). It provides:
 - Public event browsing, optional-payment ticket booking, unique pass codes, QR rendering, and PNG ticket downloads.
 - Protected admin dashboard with event creation and deletion.
 - Per-event workspace featuring Sponsor CRM cards (create, update, toggle arrival, delete), Budget & Sheet (auto-allocation emulator, category usage summary, add/delete allocations and expenses, CSV export), Admin Ops notes, and QR gate verification with approve/reject controls.
-
-## Vercel Deployed Link
-- **Live URL:** `https://pdc9-artforgestudio.vercel.app` *(update with your live Vercel URL after deployment)*
 
 ## Folder Structure
 ```text
