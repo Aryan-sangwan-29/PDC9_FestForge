@@ -1,15 +1,23 @@
 {
   "version": 2,
   "buildCommand": "npx prisma generate",
-  "rewrites": [
+  "builds": [
     {
-      "source": "/(.*)",
-      "destination": "/server.js"
+      "src": "server.js",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": [
+          "node_modules/.prisma/client/**",
+          "node_modules/@prisma/client/**",
+          "public/**"
+        ]
+      }
     }
   ],
-  "functions": {
-    "server.js": {
-      "includeFiles": "node_modules/.prisma/client/**"
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/server.js"
     }
-  }
+  ]
 }
