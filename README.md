@@ -1,4 +1,4 @@
-# PDC9 FestForge (ArtForgeStudio)
+# PDC9 FestForge 
 
 Event management, public QR ticketing, sponsor CRM, budget emulator, and gate-verification workspace built for multi-user campus fests and live stages.
 
